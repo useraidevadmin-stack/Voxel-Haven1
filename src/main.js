@@ -204,6 +204,16 @@ function newWorld() {
   showMessage('New world generated.');
 }
 
+function move(dx, dy) {
+  const result = movePlayer(state, dx, dy);
+  if (!result.moved) {
+    showMessage(result.message);
+  }
+  const next = { x: state.player.x + dx, y: state.player.y + dy };
+  selected = getCell(state.world, next.x, next.y) ? next : findAdjacentSelection();
+  renderAll();
+}
+
 const directions = {
   KeyW: [0, -1],
   ArrowUp: [0, -1],
@@ -227,14 +237,7 @@ window.addEventListener('keydown', (event) => {
   const direction = directions[event.code];
   if (direction) {
     event.preventDefault();
-    const [dx, dy] = direction;
-    const result = movePlayer(state, dx, dy);
-    if (!result.moved) {
-      showMessage(result.message);
-    }
-    const next = { x: state.player.x + dx, y: state.player.y + dy };
-    selected = getCell(state.world, next.x, next.y) ? next : findAdjacentSelection();
-    renderAll();
+    move(...direction);
     return;
   }
   if (event.code === 'KeyF') {
@@ -250,6 +253,22 @@ window.addEventListener('keydown', (event) => {
     }
   }
 });
+
+const touchDirections = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0]
+};
+
+for (const button of document.querySelectorAll('[data-direction]')) {
+  button.addEventListener('click', () => {
+    const direction = touchDirections[button.dataset.direction];
+    if (direction) {
+      move(...direction);
+    }
+  });
+}
 
 canvas.addEventListener('click', (event) => {
   const cell = pickCell(canvas, state, event.clientX, event.clientY);
@@ -276,15 +295,21 @@ canvas.addEventListener('mouseleave', () => {
   hovered = null;
 });
 
-document.querySelector('#mine').addEventListener('click', () => {
-  perform(() => mineBlock(state, selected.x, selected.y));
-});
-document.querySelector('#place').addEventListener('click', () => {
-  perform(() => placeBlock(state, selected.x, selected.y));
-});
-document.querySelector('#eat').addEventListener('click', () => {
-  perform(() => eat(state, 'berries'));
-});
+for (const id of ['mine', 'touch-mine']) {
+  document.querySelector(`#${id}`).addEventListener('click', () => {
+    perform(() => mineBlock(state, selected.x, selected.y));
+  });
+}
+for (const id of ['place', 'touch-place']) {
+  document.querySelector(`#${id}`).addEventListener('click', () => {
+    perform(() => placeBlock(state, selected.x, selected.y));
+  });
+}
+for (const id of ['eat', 'touch-eat']) {
+  document.querySelector(`#${id}`).addEventListener('click', () => {
+    perform(() => eat(state, 'berries'));
+  });
+}
 document.querySelector('#save').addEventListener('click', saveGame);
 document.querySelector('#load').addEventListener('click', loadGame);
 document.querySelector('#new-world').addEventListener('click', newWorld);

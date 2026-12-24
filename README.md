@@ -22,8 +22,11 @@ Open `http://127.0.0.1:8080`. The server binds only to loopback and is not publi
 - **E:** eat berries
 - **1–9:** select a hotbar item
 - **Ctrl+S:** save in the browser
+- **Touch devices:** use the on-screen direction pad to move, tap a tile to select it, and use the Mine, Build, and Eat buttons
 
 Use the sidebar buttons to craft, save, load, or generate a new world. Saves use this browser's local storage.
+
+On phones and tablets, the layout adapts to small screens and touch controls appear automatically. The game still needs to be served over HTTP; opening the HTML file directly may not work because it uses JavaScript modules.
 
 ## Gameplay
 

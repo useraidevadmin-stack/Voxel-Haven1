@@ -23,10 +23,24 @@
       <main class="layout">
         <section class="game-panel" aria-label="Game world">
           <div class="canvas-wrap">
-            <canvas id="game" aria-label="Isometric voxel world. Use WASD to move, click to select a tile, F to mine, and B to build."></canvas>
+            <canvas id="game" aria-label="Isometric voxel world. Use WASD or the on-screen direction pad to move, tap a tile to select it, and use Mine and Build to change blocks."></canvas>
             <div id="toast" class="toast" role="status" aria-live="polite"></div>
           </div>
-          <div class="controls-help">
+          <div class="touch-controls" aria-label="Touch controls">
+            <div class="dpad">
+              <button type="button" class="dpad-up" data-direction="up" aria-label="Move up">↑</button>
+              <button type="button" class="dpad-left" data-direction="left" aria-label="Move left">←</button>
+              <button type="button" class="dpad-down" data-direction="down" aria-label="Move down">↓</button>
+              <button type="button" class="dpad-right" data-direction="right" aria-label="Move right">→</button>
+            </div>
+            <div class="touch-actions">
+              <button type="button" id="touch-mine">Mine</button>
+              <button type="button" id="touch-place">Build</button>
+              <button type="button" id="touch-eat">Eat</button>
+            </div>
+          </div>
+          <p class="touch-help">Tap a tile to select it, then use Mine or Build.</p>
+          <div class="controls-help keyboard-help">
             <span><kbd>WASD</kbd> move</span>
             <span><kbd>Click</kbd> select</span>
             <span><kbd>F</kbd> mine</span>
