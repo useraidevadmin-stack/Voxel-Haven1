@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Voxel Haven, an original browser-based voxel sandbox game." />
+    <title>Voxel Haven</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Original voxel sandbox</p>
+          <h1>Voxel Haven</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="save">Save</button>
+          <button type="button" id="load">Load</button>
+          <button type="button" id="new-world" class="secondary">New world</button>
+        </div>
+      </header>
+      <main class="layout">
+        <section class="game-panel" aria-label="Game world">
+          <div class="canvas-wrap">
+            <canvas id="game" aria-label="Isometric voxel world. Use WASD or the on-screen direction pad to move, tap a tile to select it, and use Mine and Build to change blocks."></canvas>
+            <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          </div>
+          <div class="touch-controls" aria-label="Touch controls">
+            <div class="dpad">
+              <button type="button" class="dpad-up" data-direction="up" aria-label="Move up">↑</button>
+              <button type="button" class="dpad-left" data-direction="left" aria-label="Move left">←</button>
+              <button type="button" class="dpad-down" data-direction="down" aria-label="Move down">↓</button>
+              <button type="button" class="dpad-right" data-direction="right" aria-label="Move right">→</button>
+            </div>
+            <div class="touch-actions">
+              <button type="button" id="touch-mine">Mine</button>
+              <button type="button" id="touch-place">Build</button>
+              <button type="button" id="touch-eat">Eat</button>
+            </div>
+          </div>
+          <p class="touch-help">Tap a tile to select it, then use Mine or Build.</p>
+          <div class="controls-help keyboard-help">
+            <span><kbd>WASD</kbd> move</span>
+            <span><kbd>Click</kbd> select</span>
+            <span><kbd>F</kbd> mine</span>
+            <span><kbd>B</kbd> build</span>
+            <span><kbd>E</kbd> eat berries</span>
+            <span><kbd>1–9</kbd> hotbar</span>
+            <span><kbd>Right click</kbd> quick mine</span>
+          </div>
+        </section>
+        <aside class="sidebar">
+          <section class="panel stats-panel" aria-label="Survival statistics">
+            <div class="stat">
+              <div class="stat-label"><span>Health</span><strong id="health-value">100</strong></div>
+              <div class="meter"><div id="health-fill" class="meter-fill health"></div></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label"><span>Hunger</span><strong id="hunger-value">100</strong></div>
+              <div class="meter"><div id="hunger-fill" class="meter-fill hunger"></div></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label"><span>Energy</span><strong id="energy-value">100</strong></div>
+              <div class="meter"><div id="energy-fill" class="meter-fill energy"></div></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Hotbar</h2>
+              <span id="selected-item-label" class="muted">Build item: Dirt</span>
+            </div>
+            <div id="hotbar" class="hotbar"></div>
+          </section>
+          <section class="panel">
+            <h2>Actions</h2>
+            <div class="action-grid">
+              <button type="button" id="mine">Mine <kbd>F</kbd></button>
+              <button type="button" id="place">Build <kbd>B</kbd></button>
+              <button type="button" id="eat" class="wide">Eat berries <kbd>E</kbd></button>
+            </div>
+            <p id="selection-label" class="selection-label">Selected tile</p>
+          </section>
+          <section class="panel">
+            <h2>Crafting</h2>
+            <div id="recipes" class="recipe-list"></div>
+          </section>
+          <section class="panel">
+            <h2>Inventory</h2>
+            <div id="inventory" class="inventory-list"></div>
+          </section>
+        </aside>
+      </main>
+      <footer>Original code, procedural worlds, and procedural artwork. No external game assets.</footer>
+    </div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
