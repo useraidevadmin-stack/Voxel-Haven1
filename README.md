@@ -1,6 +1,6 @@
-# Voxel Haven
+# Blockbound
 
-Voxel Haven is an original, dependency-free browser voxel sandbox game. It uses seeded procedural worlds and procedural Canvas artwork. It does not include or copy code, textures, models, sounds, names, or other assets from Minecraft or any other game.
+Blockbound is an original, dependency-free first-person voxel survival game for the browser. It uses seeded procedural terrain and original procedural WebGL textures. It does not include or copy code, textures, models, sounds, names, or other assets from Minecraft or any other game.
 
 ## Run locally
 
@@ -14,27 +14,35 @@ Open `http://127.0.0.1:8080`. The server binds only to loopback and is not publi
 
 ## Controls
 
-- **WASD / arrow keys:** move one tile
-- **Left click:** select a tile
-- **Right click:** quick-mine the selected adjacent tile
-- **F:** mine the selected adjacent tile
-- **B:** place the selected hotbar item
-- **E:** eat berries
-- **1–9:** select a hotbar item
+- **WASD / arrow keys:** move
+- **Mouse:** look
+- **Left click / hold:** mine the highlighted block
+- **Right click:** place the selected block
+- **1–9:** select a hotbar slot
+- **E:** open or close inventory and crafting
+- **Q:** eat selected food, or an apple
+- **G:** toggle creative mode
+- **F:** toggle flight in creative mode
+- **C:** descend while flying or swimming
+- **Shift:** sprint
+- **Space:** jump or swim upward
 - **Ctrl+S:** save in the browser
-- **Touch devices:** use the on-screen direction pad to move, tap a tile to select it, and use the Mine, Build, and Eat buttons
 
-Use the sidebar buttons to craft, save, load, or generate a new world. Saves use this browser's local storage.
+Touch devices get drag-to-look controls and on-screen movement, jump, mine, place, and eat buttons.
 
-On phones and tablets, the layout adapts to small screens and touch controls appear automatically. The game still needs to be served over HTTP; opening the HTML file directly may not work because it uses JavaScript modules.
+## Features
 
-## Gameplay
+- Seeded 3D terrain with hills, mountains, oceans, beaches, caves, trees, snow, and ore veins
+- First-person movement with collision, jumping, swimming, falling, and creative flight
+- Block highlighting, timed mining, tool-dependent mining speed, drops, and block placement
+- Inventory, nine-slot hotbar, and crafting for planks, sticks, tools, and lamps
+- Health, hunger, underwater air, fall damage, eating, and respawning
+- Day/night cycle, moving blocky clouds, water rendering, and fog
+- Browser save/load and new-world generation
 
-- Explore a seeded isometric world with hills, water, trees, stone, sand, and crystals.
-- Mine adjacent blocks to collect materials.
-- Build with dirt, stone, wood, planks, sand, masonry, leaves, crystals, and lanterns.
-- Craft planks, masonry, lanterns, and trail stew.
-- Manage health, hunger, and energy. At zero hunger, health falls; at zero health, you respawn at the clearing.
+## Not included
+
+Multiplayer, mobs, redstone, alternate dimensions, and every block or item from other games are not included.
 
 ## Verify
 
@@ -43,12 +51,12 @@ npm test
 npm run check
 ```
 
-The tests cover deterministic generation, movement, mining, building, crafting, food, survival, respawning, and save-data validation.
+The tests cover deterministic generation, block access, spawning, raycasts, tools, drops, crafting, physics, jumping, fall damage, placement, food, survival, respawning, and save-data validation.
 
 ## Structure
 
-- `src/logic.js`: pure game rules and save validation
-- `src/renderer.js`: original isometric Canvas renderer
-- `src/main.js`: input, UI, and browser persistence
+- `src/logic.js`: world generation, gameplay rules, physics, and save validation
+- `src/renderer.js`: original WebGL renderer and procedural texture atlas
+- `src/main.js`: input, game loop, UI, and browser persistence
 - `tests/logic.test.js`: gameplay-logic tests
 - `server.mjs`: local-only static server
