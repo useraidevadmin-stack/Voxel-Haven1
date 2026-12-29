@@ -48,7 +48,8 @@ export const TILES = Object.freeze({
   COAL_ORE: 12,
   IRON_ORE: 13,
   LAMP: 14,
-  WHITE: 15
+  WHITE: 15,
+  SKIN: 16
 });
 
 export const BLOCK_INFO = {

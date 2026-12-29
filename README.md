@@ -34,7 +34,7 @@ Touch devices get drag-to-look controls and on-screen movement, jump, mine, plac
 
 - Seeded 3D terrain with hills, mountains, oceans, beaches, caves, trees, snow, and ore veins
 - First-person movement with collision, jumping, swimming, falling, and creative flight
-- Block highlighting, timed mining, tool-dependent mining speed, drops, and block placement
+- Block highlighting, timed mining, tool-dependent mining speed, drops, block placement, and a first-person hand with held blocks or tools
 - Inventory, nine-slot hotbar, and crafting for planks, sticks, tools, and lamps
 - Health, hunger, underwater air, fall damage, eating, and respawning
 - Day/night cycle, moving blocky clouds, water rendering, and fog

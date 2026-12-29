@@ -1,4 +1,4 @@
-import { BLOCK, BLOCK_INFO, TILES, createRng, getBlock } from './logic.js';
+import { BLOCK, BLOCK_INFO, ITEM_INFO, TILES, createRng, getBlock, getSelectedItem } from './logic.js';
 
 const VERTEX_SHADER = `
 attribute vec3 aPosition;
@@ -134,6 +134,7 @@ function createAtlas(gl) {
   paintTile(context, TILES.IRON_ORE, '#9a8a78', 0.25);
   paintTile(context, TILES.LAMP, '#ffd37a', 0.2, 'lamp');
   paintTile(context, TILES.WHITE, '#ffffff', 0.05);
+  paintTile(context, TILES.SKIN, '#d8a47f', 0.2);
   const oreRandom = createRng(441);
   for (const [tile, color] of [[TILES.COAL_ORE, '#202326'], [TILES.IRON_ORE, '#d8c3a5']]) {
     const column = tile % 8;
@@ -177,10 +178,12 @@ function createProgram(gl) {
   return program;
 }
 
-function tileUV(index) {
+export function tileUV(index) {
   const column = index % 8;
   const row = Math.floor(index / 8);
-  return [column / 8 + 0.001, row / 8 + 0.001, (column + 1) / 8 - 0.001, (row + 1) / 8 - 0.001];
+  const v0 = 1 - (row + 1) / 8 + 0.001;
+  const v1 = 1 - row / 8 - 0.001;
+  return [column / 8 + 0.001, v0, (column + 1) / 8 - 0.001, v1];
 }
 
 function pushVertex(target, x, y, z, u, v, shade) {
@@ -208,6 +211,30 @@ function pushBox(target, x, y, z, scale, tile, shade = 1) {
   for (const face of FACES) {
     const adjusted = { ...face, shade: face.shade * shade };
     pushFace(target, x, y, z, adjusted, tile, scale);
+  }
+}
+
+function pushOrientedBox(target, center, right, up, forward, scale, tile, shade = 1) {
+  const [u0, v0, u1, v1] = tileUV(tile);
+  const origin = {
+    x: center.x - (right.x * scale[0] + up.x * scale[1] + forward.x * scale[2]) / 2,
+    y: center.y - (right.y * scale[0] + up.y * scale[1] + forward.y * scale[2]) / 2,
+    z: center.z - (right.z * scale[0] + up.z * scale[1] + forward.z * scale[2]) / 2
+  };
+  for (const face of FACES) {
+    for (const cornerIndex of TRIANGLE_ORDER) {
+      const corner = face.corners[cornerIndex];
+      const uv = CORNER_UV[cornerIndex];
+      pushVertex(
+        target,
+        origin.x + right.x * corner[0] * scale[0] + up.x * corner[1] * scale[1] + forward.x * corner[2] * scale[2],
+        origin.y + right.y * corner[0] * scale[0] + up.y * corner[1] * scale[1] + forward.y * corner[2] * scale[2],
+        origin.z + right.z * corner[0] * scale[0] + up.z * corner[1] * scale[1] + forward.z * corner[2] * scale[2],
+        u0 + (u1 - u0) * uv[0],
+        v0 + (v1 - v0) * uv[1],
+        face.shade * shade
+      );
+    }
   }
 }
 
@@ -331,7 +358,8 @@ export function createRenderer(canvas) {
     opaqueBuffer: gl.createBuffer(),
     waterBuffer: gl.createBuffer(),
     cloudBuffer: gl.createBuffer(),
-    highlightBuffer: gl.createBuffer()
+    highlightBuffer: gl.createBuffer(),
+    handBuffer: gl.createBuffer()
   };
 }
 
@@ -402,6 +430,43 @@ function drawHighlight(renderer, hit) {
   gl.drawArrays(gl.LINES, 0, 24);
 }
 
+function drawHand(renderer, state) {
+  const { gl, locations } = renderer;
+  const player = state.player;
+  const forward = getLookDirection(player);
+  const right = normalize(cross(forward, { x: 0, y: 1, z: 0 }));
+  const up = normalize(cross(right, forward));
+  const eye = getEyePosition(player);
+  const move = (point, forwardAmount, rightAmount, upAmount) => ({
+    x: point.x + forward.x * forwardAmount + right.x * rightAmount + up.x * upAmount,
+    y: point.y + forward.y * forwardAmount + right.y * rightAmount + up.y * upAmount,
+    z: point.z + forward.z * forwardAmount + right.z * rightAmount + up.z * upAmount
+  });
+  const handCenter = move(eye, 0.8, 0.32, -0.28);
+  const vertices = [];
+  pushOrientedBox(vertices, handCenter, right, up, forward, [0.16, 0.22, 0.16], TILES.SKIN);
+  const selected = getSelectedItem(state);
+  const info = ITEM_INFO[selected];
+  if (selected && info?.placeable) {
+    const heldCenter = move(handCenter, 0.12, 0, 0.16);
+    pushOrientedBox(vertices, heldCenter, right, up, forward, [0.18, 0.18, 0.18], BLOCK_INFO[info.placeable].side);
+  } else if (selected) {
+    const handleCenter = move(handCenter, 0.1, 0, 0.18);
+    pushOrientedBox(vertices, handleCenter, right, up, forward, [0.06, 0.34, 0.06], TILES.PLANKS);
+    const headCenter = move(handleCenter, 0.03, 0, 0.18);
+    pushOrientedBox(vertices, headCenter, right, up, forward, [0.18, 0.08, 0.08], TILES.STONE);
+  }
+  const data = new Float32Array(vertices);
+  gl.uniform3f(locations.offset, 0, 0, 0);
+  gl.uniform1f(locations.alpha, 1);
+  gl.disable(gl.DEPTH_TEST);
+  gl.bindBuffer(gl.ARRAY_BUFFER, renderer.handBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+  bindGeometry(renderer, renderer.handBuffer);
+  gl.drawArrays(gl.TRIANGLES, 0, data.length / 6);
+  gl.enable(gl.DEPTH_TEST);
+}
+
 export function render(renderer, state, meshes, hit) {
   const { gl, locations, program } = renderer;
   const canvas = gl.canvas;
@@ -450,4 +515,5 @@ export function render(renderer, state, meshes, hit) {
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   drawHighlight(renderer, hit);
   gl.disable(gl.BLEND);
+  drawHand(renderer, state);
 }
